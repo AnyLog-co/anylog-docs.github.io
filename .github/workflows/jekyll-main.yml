@@ -26,20 +26,26 @@ concurrency:
 
 jobs:
 
-  # Predecessor: validate ToC and internal links
-  validate:
+  # Keeps the default branch active so GitHub does not disable this schedule.
+  keepalive:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Keep scheduled publishing active
-        if: github.event_name != 'pull_request'
-        continue-on-error: true
+      - name: Commit on the default branch when it has been quiet
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/keep_schedule_active.sh
+
+  # Predecessor: validate ToC and internal links
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
       - name: Set up Python
         uses: actions/setup-python@v6
         with:

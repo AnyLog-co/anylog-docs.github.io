@@ -28,10 +28,10 @@ For immediate publishing when `AnyLog-co/documentation` changes, add a workflow 
 `repository_dispatch` event to this repository after pushes to `main`. Without that dispatch, the scheduled rebuild
 will still pick up upstream changes on the next run.
 
-GitHub turns off scheduled workflows in a public repository after 60 days without a push. Documentation edits land in
-the other repository, so this one can look idle while new pages are added. The publish workflow runs
-`.github/scripts/keep_schedule_active.sh`, which pushes a timestamp to the `workflow-keepalive` branch at least every
-14 days so the schedule stays on.
+GitHub turns off scheduled workflows in a public repository after 60 days without a commit on the default branch.
+Documentation edits land in the other repository, so this one can look idle while new pages are added. The publish
+workflow runs `.github/scripts/keep_schedule_active.sh`, which commits a timestamp on the default branch at least every
+14 days. GitHub Actions is allowed to push that commit, which keeps the schedule on.
 
 ---
 
