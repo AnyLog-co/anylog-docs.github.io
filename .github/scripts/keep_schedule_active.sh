@@ -24,10 +24,19 @@ if (( age_days < max_age_days )); then
   exit 0
 fi
 
+if [[ -z "${KEEPALIVE_DEPLOY_KEY:-}" ]]; then
+  echo "KEEPALIVE_DEPLOY_KEY is not set; cannot commit activity onto ${default_branch}."
+  exit 1
+fi
+
 echo "Default branch ${default_branch} was updated ${age_days} days ago (${last}). Committing activity."
 
 workdir="$(mktemp -d)"
-trap 'rm -rf "${workdir}"' EXIT
+key_file="$(mktemp)"
+known_hosts="$(mktemp)"
+trap 'rm -rf "${workdir}" "${key_file}" "${known_hosts}"' EXIT
+printf '%s\n' "${KEEPALIVE_DEPLOY_KEY}" > "${key_file}"
+chmod 600 "${key_file}"
 gh repo clone "${GITHUB_REPOSITORY}" "${workdir}" -- --depth 1 --branch "${default_branch}" --single-branch
 
 export GIT_AUTHOR_NAME="github-actions[bot]"
@@ -43,6 +52,7 @@ $(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 git add "${keepalive_file}"
 git commit -m "Keep scheduled documentation publishing active."
-gh auth setup-git
-git push origin "HEAD:${default_branch}"
+ssh-keyscan -t ed25519 github.com > "${known_hosts}" 2>/dev/null
+GIT_SSH_COMMAND="ssh -i ${key_file} -o IdentitiesOnly=yes -o UserKnownHostsFile=${known_hosts}" \
+  git push "git@github.com:${GITHUB_REPOSITORY}.git" "HEAD:${default_branch}"
 echo "Pushed activity commit to ${default_branch}."
