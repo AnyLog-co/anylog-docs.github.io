@@ -26,6 +26,24 @@ concurrency:
 
 jobs:
 
+  # Keeps the default branch active so GitHub does not disable this schedule.
+  # The deploy key, not GITHUB_TOKEN, pushes the commit. The environment is
+  # limited to protected branches, so pull requests cannot read the key.
+  keepalive:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: schedule-keepalive
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Commit on the default branch when it has been quiet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEPALIVE_DEPLOY_KEY: ${{ secrets.KEEPALIVE_DEPLOY_KEY }}
+        run: bash .github/scripts/keep_schedule_active.sh
+
   # Predecessor: validate ToC and internal links
   validate:
     runs-on: ubuntu-latest
