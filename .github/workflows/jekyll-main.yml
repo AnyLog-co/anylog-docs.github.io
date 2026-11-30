@@ -29,9 +29,17 @@ jobs:
   # Predecessor: validate ToC and internal links
   validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Keep scheduled publishing active
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/keep_schedule_active.sh
       - name: Set up Python
         uses: actions/setup-python@v6
         with:

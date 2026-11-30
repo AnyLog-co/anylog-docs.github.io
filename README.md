@@ -21,12 +21,17 @@ Do not edit generated Markdown files in `_docs/` in this repository. The Jekyll 
 file into a Jekyll collection page, copies supporting assets into `assets/external-docs/`, and regenerates the sidebar
 navigation.
 
-The GitHub Pages workflow rebuilds on pushes and pull requests in this repository, manual workflow dispatch, an hourly
-schedule, and `repository_dispatch` events of type `documentation-updated`.
+The GitHub Pages workflow rebuilds on pushes and pull requests in this repository, manual workflow dispatch, a
+schedule every 15 minutes, and `repository_dispatch` events of type `documentation-updated`.
 
 For immediate publishing when `AnyLog-co/documentation` changes, add a workflow in that repository that sends a
 `repository_dispatch` event to this repository after pushes to `main`. Without that dispatch, the scheduled rebuild
-will still pick up upstream changes within the next hourly run.
+will still pick up upstream changes on the next run.
+
+GitHub turns off scheduled workflows in a public repository after 60 days without a push. Documentation edits land in
+the other repository, so this one can look idle while new pages are added. The publish workflow runs
+`.github/scripts/keep_schedule_active.sh`, which pushes a timestamp to the `workflow-keepalive` branch at least every
+14 days so the schedule stays on.
 
 ---
 
